@@ -1,0 +1,17 @@
+{
+  "appId": "com.workroster.app",
+  "appName": "WorkRoster",
+  "webDir": "../WorkRoster",
+  "android": {
+    "backgroundColor": "#e4f6fa"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_notify",
+      "iconColor": "#0fa3b1"
+    }
+  },
+  "ios": {
+    "backgroundColor": "#e8f8fb"
+  }
+}

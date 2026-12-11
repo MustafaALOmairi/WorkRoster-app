@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_weight="1"
+    android:padding="1.8dp">
+    <ImageView android:id="@+id/c_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/wg_round" android:visibility="invisible" />
+    <ImageView android:id="@+id/c_ring" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/wg_ring" android:visibility="gone" />
+    <TextView android:id="@+id/c_num" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:paddingBottom="2dp" android:maxLines="1" android:textSize="14sp" android:textStyle="bold" />
+    <ImageView android:id="@+id/c_dot" android:layout_width="4dp" android:layout_height="4dp" android:layout_gravity="bottom|center_horizontal" android:layout_marginBottom="1.5dp" android:src="@drawable/wg_circle" android:visibility="gone" />
+</FrameLayout>

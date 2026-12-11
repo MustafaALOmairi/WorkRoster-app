@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>WorkRoster</title>
+<meta name="description" content="WorkRoster – Smart Shift Calendar">
+<meta name="theme-color" content="#dff4f8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+
+
+<link rel="stylesheet" href="fonts/tajawal.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <button class="ibtn" data-act="drawer" aria-label="menu" id="btnMenu"></button>
+    <div class="monthnav">
+      <button class="ibtn sm" data-act="prevMonth" id="btnPrev"></button>
+      <button class="monthtitle" data-act="pickMonth" id="monthTitle"></button>
+      <button class="ibtn sm" data-act="nextMonth" id="btnNext"></button>
+    </div>
+    <div class="topend">
+      <button class="langbtn" data-act="toggleLang" id="btnLang">EN</button>
+      <button class="ibtn" data-act="goToday" id="btnToday" aria-label="today"></button>
+    </div>
+  </header>
+  <div class="weekdays" id="weekdays"></div>
+  <main class="grid" id="grid"></main>
+  <div class="ticker" id="ticker"><div class="track" id="tickerTrack"></div></div>
+  <section class="daycard" id="daycard"></section>
+</div>
+
+<div class="scrim" id="scrim" data-act="closeTop"></div>
+<aside class="drawer" id="drawer"></aside>
+<div id="pages"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/holidays.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

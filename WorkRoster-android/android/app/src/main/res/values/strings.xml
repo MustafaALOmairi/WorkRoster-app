@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">WorkRoster</string>
+    <string name="title_activity_main">WorkRoster</string>
+    <string name="package_name">com.workroster.app</string>
+    <string name="custom_url_scheme">com.workroster.app</string>
+    <string name="widget_name">WorkRoster calendar</string>
+    <string name="widget_desc">Your month at a glance, coloured by shift</string>
+</resources>

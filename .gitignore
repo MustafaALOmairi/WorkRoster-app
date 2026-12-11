@@ -1,0 +1,26 @@
+# Whitelist: only the WorkRoster app sources go into this repository.
+# Everything else in this folder (Keys, PRO, Store, Site, ...) stays out.
+/*
+!/.gitignore
+!/.github/
+!/WorkRoster/
+!/WorkRoster-android/
+
+# never commit keys or local machine files
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+local.properties
+.env*
+
+# build output and tooling
+node_modules/
+WorkRoster-android/*.log
+WorkRoster-android/.idea/
+WorkRoster-android/android/.gradle/
+WorkRoster-android/android/build/
+WorkRoster-android/android/app/build/
+WorkRoster-android/android/capacitor-cordova-android-plugins/build/
+.DS_Store
