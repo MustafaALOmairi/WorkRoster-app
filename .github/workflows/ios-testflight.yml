@@ -67,6 +67,15 @@ jobs:
           print("apps:", r.status_code, [a["attributes"]["name"] for a in r.json().get("data", [])] if r.ok else r.text[:300])
           r = requests.get("https://api.appstoreconnect.apple.com/v1/certificates", params={"limit": 50}, headers=h)
           print("certificates:", r.status_code, [(c["attributes"]["certificateType"], c["attributes"]["displayName"]) for c in r.json().get("data", [])] if r.ok else r.text[:300])
+          # the team ID is the App ID prefix (seedId) of the app's bundle ID
+          import re
+          team = os.environ.get("TEAM_ID", "").strip()
+          if not re.fullmatch(r"[A-Z0-9]{10}", team):
+              r = requests.get("https://api.appstoreconnect.apple.com/v1/bundleIds", params={"filter[identifier]": "app.replit.workroster"}, headers=h)
+              seeds = [b["attributes"].get("seedId") for b in r.json().get("data", []) if b["attributes"].get("identifier") == "app.replit.workroster"]
+              team = seeds[0] if seeds else ""
+              print("APPLE_TEAM_ID secret is not a 10-character team ID; using the app's team from Apple:", team)
+          open(os.environ["GITHUB_ENV"], "a").write("TEAM_ID=" + team + "\n")
           PY
 
       # build unsigned; the export step below signs it for the App Store (cloud signing with the API key)
