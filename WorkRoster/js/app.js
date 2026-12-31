@@ -447,6 +447,59 @@
     UI.dlgYes = onYes;
   }
 
+  /* ---------------- assistant ---------------- */
+  const ASSIST = window.WRAssistant ? WRAssistant.create({
+    K, P, DN, addD, dow, today: todayK, lang: () => S.lang, work: () => S.work,
+    shiftOf: k => shiftOf(k), isWork, isOff, vacOf, holOf, nm,
+    vacations: () => S.vacations, holidays: () => S.holidays,
+    shiftName: s => L().shift[s] || '—', fmtDate,
+  }) : null;
+  const AT = () => S.lang === 'ar'
+    ? { title: 'المساعد الذكي', ph: 'اسأل عن دوامك أو إجازتك…', hi: 'هلا! أقدر أجاوبك عن دوامك وإجازاتك، وأضيف ملاحظات وتذكيرات، وأغيّر نظام عملك. كل شي يشتغل على جوالك بدون إنترنت.', yes: 'تأكيد', no: 'إلغاء', done: 'تم ✅', cancelled: 'تم الإلغاء.', send: 'إرسال' }
+    : { title: 'Smart assistant', ph: 'Ask about your shift or vacation…', hi: 'Hi! I can answer questions about your shifts and vacations, add notes and reminders, and change your work system. Everything runs on your phone, offline.', yes: 'Confirm', no: 'Cancel', done: 'Done ✅', cancelled: 'Cancelled.', send: 'Send' };
+  function openAssistant() {
+    if (!UI.chat || UI.chatLang !== S.lang) { UI.chat = [{ me: false, text: AT().hi }]; UI.chatLang = S.lang; }
+    renderAssistant(true);
+  }
+  function renderAssistant(focus) {
+    const a = AT(); const last = UI.chat[UI.chat.length - 1];
+    const msgs = UI.chat.map((m, i) => `<div class="msg ${m.me ? 'me' : 'bot'}">${esc(m.text).replace(/\n/g, '<br>')}${
+      !m.me && m.action && i === UI.chat.length - 1 ? `<div class="row mt"><button class="btn sm" data-act="assistYes">${ic('check')} ${a.yes}</button><button class="btn soft sm" data-act="assistNo">${a.no}</button></div>` : ''}</div>`).join('');
+    const chips = !last.action ? `<div class="aichips">${ASSIST.suggestions().map(s => `<button class="aichip" data-act="assistChip" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>` : '';
+    openSheet(`<div class="aihead"><span class="aistar">✨</span><b>${a.title}</b><button class="ibtn sm" data-act="back" aria-label="close">${ic('x')}</button></div>
+      <div class="chat" id="chatLog">${msgs}</div>${chips}
+      <div class="aiin"><input class="field" id="chatIn" placeholder="${a.ph}" autocomplete="off" enterkeyhint="send"><button class="btn" data-act="assistSend" aria-label="${a.send}">${L().dir === 'rtl' ? ic('arrowL') : ic('arrowR')}</button></div>`);
+    const log = $('#chatLog'); if (log) log.scrollTop = log.scrollHeight;
+    const inp = $('#chatIn');
+    if (inp) {
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); assistAsk(inp.value); } });
+      if (focus && !NATIVE) inp.focus();
+    }
+  }
+  function assistAsk(text) {
+    text = String(text || '').trim().slice(0, 300); if (!text) return;
+    const last = UI.chat[UI.chat.length - 1]; if (last && last.action) delete last.action; // a new question drops a pending confirmation
+    UI.chat.push({ me: true, text });
+    let r; try { r = ASSIST.reply(text); } catch (e) { r = { text: S.lang === 'ar' ? 'صار خطأ، جرّب صياغة ثانية.' : 'Something went wrong, try rephrasing.' }; }
+    UI.chat.push({ me: false, text: r.text, action: r.action });
+    if (UI.chat.length > 60) UI.chat.splice(1, UI.chat.length - 60);
+    blip(720, .04); renderAssistant(true);
+  }
+  function assistApply(act) {
+    if (act.type === 'setWork') { S.work.start = act.start; S.work.cycle = act.cycle; }
+    else if (act.type === 'addVacation') { if (!S.vacations.some(v => v.from === act.from && v.to === act.to && v.name === act.name)) S.vacations.push({ id: uid(), name: act.name, from: act.from, to: act.to }); }
+    else if (act.type === 'addNote') { const old = S.notes[act.date]; S.notes[act.date] = (old ? old + '\n' : '') + act.text; S.notes[act.date] = S.notes[act.date].slice(0, 2000); }
+    else if (act.type === 'addReminder') {
+      const now = new Date(); const hm = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const fired = act.date < todayK() || (act.date === todayK() && act.time <= hm);
+      const rem = { id: uid(), date: act.date, time: act.time, text: act.text, fired }; ensureNid(rem);
+      S.reminders.push(rem);
+      if (NATIVE) scheduleNative([rem]);
+      else if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => { });
+    }
+    save(); renderMain();
+  }
+
   /* ---------------- day sheet ---------------- */
   function dayHead(k, withClose = true) {
     const f = info(k); const t = f.type || (f.hol ? 'H' : null);
@@ -940,7 +993,7 @@
     body: () => `<img class="about-logo" src="icons/emblem.png" alt="WorkRoster"><div class="brand"><span class="w">Work</span><span class="r">Roster</span></div>
       <p class="sub">Smart Shift Calendar</p>
       <div class="card"><div class="lrow"><span>📅</span><div class="grow"><div class="l1">WorkRoster</div><div class="l2">${T('aboutText')}</div></div></div>
-      <div class="lrow"><span>🏷️</span><div class="grow"><div class="l2">${T('version')}</div><div class="l1">1.0.0</div></div></div></div>
+      <div class="lrow"><span>🏷️</span><div class="grow"><div class="l2">${T('version')}</div><div class="l1">1.5</div></div></div></div>
       ${deferredInstall ? `<button class="btn block" data-act="install">${ic('install')} ${T('install')}</button>` : ''}
       <p class="sub" style="margin-top:22px;font-style:italic">${T('tagline')}</p>`,
   };
@@ -1195,6 +1248,18 @@
     acc: el => el.parentElement.classList.toggle('open'),
     page: (el, ds) => openPage(ds.p, ds.arg),
     dlgYes: () => { const f = UI.dlgYes; UI.dlgYes = null; if (f) f(); },
+    assistant: () => { if (ASSIST) openAssistant(); },
+    assistSend: () => assistAsk(($('#chatIn') || {}).value),
+    assistChip: (el, ds) => assistAsk(ds.v),
+    assistYes: () => {
+      const last = UI.chat[UI.chat.length - 1]; if (!last || !last.action) return;
+      const act = last.action; delete last.action; assistApply(act);
+      UI.chat.push({ me: false, text: AT().done }); blip(880, .1); renderAssistant();
+    },
+    assistNo: () => {
+      const last = UI.chat[UI.chat.length - 1]; if (last) delete last.action;
+      UI.chat.push({ me: false, text: AT().cancelled }); renderAssistant();
+    },
     saveNote: (el, ds) => {
       const v = ($('#noteTxt') || {}).value || ''; const k = ds.k;
       if (v.trim()) S.notes[k] = v.trim().slice(0, 2000); else delete S.notes[k];

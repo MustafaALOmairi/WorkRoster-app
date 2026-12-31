@@ -1,6 +1,6 @@
-const CACHE = 'workroster-v7';
+const CACHE = 'workroster-v8';
 const SHELL = [
-  './', './index.html', './css/app.css', './js/i18n.js', './js/holidays.js', './js/app.js', './js/cloud.js',
+  './', './index.html', './css/app.css', './js/i18n.js', './js/holidays.js', './js/app.js', './js/cloud.js', './js/assistant.js',
   './manifest.webmanifest', './fonts/tajawal.css', './icons/icon-192.png', './icons/icon-512.png', './icons/emblem.png'
 ];
 

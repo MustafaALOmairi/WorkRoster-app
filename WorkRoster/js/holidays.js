@@ -49,8 +49,27 @@
     ISL: { ar: 'مناسبات إسلامية فقط', en: 'Islamic occasions only', fixed: [], islamic: { fitr: 3, adha: 4, hijriNY: 1, mawlid: 1 } },
   };
 
+  // Officially announced lists override the computed dates for that country and year.
+  // Oman 2027: Council of Ministers decision via Oman News Agency, announced Dec 2026.
+  const OFFICIAL = {
+    OM: {
+      2027: [
+        ['2027-01-13', '2027-01-13', N.isra],
+        ['2027-01-14', '2027-01-14', { ar: 'يوم تولي السلطان مقاليد الحكم', en: 'Accession Day' }],
+        ['2027-03-08', '2027-03-12', N.fitr],
+        ['2027-05-16', '2027-05-19', N.adha],
+        ['2027-06-06', '2027-06-06', N.hijriNY],
+        ['2027-08-15', '2027-08-15', N.mawlid],
+        ['2027-11-24', '2027-11-25', { ar: 'اليوم الوطني', en: 'National Day' }],
+        ['2027-12-26', '2027-12-26', N.isra],
+      ],
+    },
+  };
+  const isOfficial = (code, year) => !!(OFFICIAL[code] && OFFICIAL[code][year]);
+
   function build(code, year) {
     const c = COUNTRIES[code]; if (!c) return [];
+    if (isOfficial(code, year)) return OFFICIAL[code][year].map(([from, to, name]) => ({ name, from, to }));
     const list = [];
     c.fixed.forEach(([md, len, name]) => {
       const from = `${year}-${md}`;
@@ -76,5 +95,5 @@
     } catch (e) { return ''; }
   }
 
-  window.HOLIDAYS = { COUNTRIES, build, hijriLabel, supported: !!fmt };
+  window.HOLIDAYS = { COUNTRIES, build, hijriLabel, isOfficial, supported: !!fmt };
 })();
